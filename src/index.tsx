@@ -43,11 +43,16 @@ const defaultBase = () => (typeof process !== "undefined" ? process.env.NEXT_PUB
 
 export function FormFlowEmbed({ slug, baseUrl, mode = "inline", className, style, ...opts }: FormFlowEmbedProps) {
   const host = useRef<HTMLDivElement>(null);
+  const widgetRef = useRef<EmbedWidget | undefined>(undefined);
+  // every callback goes through this ref, so a new function each render is always the one called and never rebuilds the widget
   const cb = useRef(opts);
-  useLayoutEffect(() => { cb.current = opts; }); // always call the latest callbacks without rebuilding the widget
+  useLayoutEffect(() => { cb.current = opts; });
   const base = baseUrl ?? defaultBase();
-  const { onReady: _a, onSubmit: _b, onProgress: _c, onError: _d, onClose: _e, onSkip: _f, ...structuralOpts } = opts;
+  // attributes and colorScheme change while the form is open: they are pushed, not part of what rebuilds it
+  const { onReady: _a, onSubmit: _b, onProgress: _c, onError: _d, onClose: _e, onSkip: _f, onRedirect: _g, onHoldout: _h, onRequest: _i, onAnswer: _j, attributes, colorScheme, ...structuralOpts } = opts;
   const structural = JSON.stringify(structuralOpts);
+  const attrKey = JSON.stringify(attributes ?? {});
+  const sentAttrs = useRef<Record<string, string | number | boolean>>(attributes ?? {});
 
   useEffect(() => {
     let widget: EmbedWidget | undefined;
@@ -61,13 +66,32 @@ export function FormFlowEmbed({ slug, baseUrl, mode = "inline", className, style
         onReady: (d) => cb.current.onReady?.(d),
         onSubmit: (d) => cb.current.onSubmit?.(d),
         onProgress: (d) => cb.current.onProgress?.(d),
-        onError: (d) => cb.current.onError?.(d),
+        onError: (d) => cb.current.onError?.(d), // includes { code: "load_timeout" }
         onClose: () => cb.current.onClose?.(),
         onSkip: (d) => cb.current.onSkip?.(d),
+        onRedirect: cb.current.onRedirect ? (d) => cb.current.onRedirect?.(d) : undefined, // without a handler the widget follows the address itself
+        onHoldout: cb.current.onHoldout ? (d) => cb.current.onHoldout?.(d) : undefined, // without a handler the widget removes itself
+        onRequest: cb.current.onRequest ? (r) => cb.current.onRequest?.(r) : undefined,
+        onAnswer: (d) => cb.current.onAnswer?.(d),
       });
+      widgetRef.current = widget;
     }).catch((e: unknown) => cb.current.onError?.({ message: e instanceof Error ? e.message : "load failed" }));
-    return () => { cancelled = true; widget?.destroy(); };
+    return () => { cancelled = true; widgetRef.current = undefined; widget?.destroy(); };
   }, [slug, mode, base, structural]);
+
+  useEffect(() => {
+    const next = attributes ?? {}, prev = sentAttrs.current;
+    const patch: Record<string, string | number | boolean | null> = { ...next };
+    for (const k of Object.keys(prev)) if (!(k in next)) patch[k] = null;
+    sentAttrs.current = next;
+    if (Object.keys(patch).some((k) => prev[k] !== patch[k])) widgetRef.current?.setAttributes(patch);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [attrKey]);
+  const firstScheme = useRef(colorScheme);
+  useEffect(() => {
+    if (colorScheme && colorScheme !== firstScheme.current) widgetRef.current?.setColorScheme(colorScheme);
+    firstScheme.current = colorScheme;
+  }, [colorScheme]);
 
   return <div ref={host} className={className} style={style} data-formflow-react="" />;
 }
@@ -95,13 +119,13 @@ export type FormFlowPopupButtonProps = Common & Omit<ButtonHTMLAttributes<HTMLBu
 
 /** A normal <button> (style it yourself) that opens the form as a popup, slider, modal... */
 export function FormFlowPopupButton(props: FormFlowPopupButtonProps) {
-  const { slug, baseUrl, mode = "popup", children, onClick, prefill, hidden, styles, title, passQueryParams, transitiveSearchParams, autoClose, prefillFromUrl, prefillFromDataLayer, autoResize, locale, consent, onRedirect, onSkip, skippable, returnUrl, atlasToken, test, uid, uidSignature, onReady, onSubmit, onProgress, onError, onClose, buttonText: _bt, launcher: _l, trigger: _t, ...rest } = props;
+  const { slug, baseUrl, mode = "popup", children, onClick, prefill, hidden, styles, title, passQueryParams, transitiveSearchParams, autoClose, prefillFromUrl, prefillFromDataLayer, autoResize, locale, consent, onRedirect, onSkip, skippable, returnUrl, atlasToken, test, uid, uidSignature, onReady, onSubmit, onProgress, onError, onClose, onHoldout, onRequest, onAnswer, attributes, colorScheme, startAt, loadTimeoutMs, buttonText: _bt, launcher: _l, trigger: _t, ...rest } = props;
   const ff = useFormFlow({ baseUrl });
   return (
     <button type="button" {...rest} aria-haspopup="dialog" disabled={rest.disabled || !ff.ready}
       onClick={(e) => {
         onClick?.(e);
-        if (!e.defaultPrevented) ff.open(slug, { mode, prefill, hidden, styles, title, passQueryParams, transitiveSearchParams, autoClose, prefillFromUrl, prefillFromDataLayer, autoResize, locale, consent, onRedirect, onSkip, skippable, returnUrl, atlasToken, test, uid, uidSignature, onReady, onSubmit, onProgress, onError, onClose });
+        if (!e.defaultPrevented) ff.open(slug, { mode, prefill, hidden, styles, title, passQueryParams, transitiveSearchParams, autoClose, prefillFromUrl, prefillFromDataLayer, autoResize, locale, consent, onRedirect, onSkip, skippable, returnUrl, atlasToken, test, uid, uidSignature, onReady, onSubmit, onProgress, onError, onClose, onHoldout, onRequest, onAnswer, attributes, colorScheme, startAt, loadTimeoutMs });
       }}>
       {children ?? "Open form"}
     </button>
