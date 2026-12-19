@@ -21,7 +21,7 @@ export type FormFlowEmbedProps = Common & {
 
 const scriptPromises = new Map<string, Promise<void>>();
 
-/** Loads `<baseUrl>/embed.js` once (auto-init disabled; React owns the widgets). Resolves immediately if already present. */
+/** Loads `<baseUrl>/embed-js/latest` once (auto-init disabled; React owns the widgets). Resolves immediately if already present. */
 export function loadFormFlowScript(baseUrl: string): Promise<void> {
   if (typeof window === "undefined") return Promise.resolve();
   if (window.FormFlow) return Promise.resolve();
@@ -29,7 +29,7 @@ export function loadFormFlowScript(baseUrl: string): Promise<void> {
   if (!p) {
     p = new Promise<void>((resolve, reject) => {
       const s = document.createElement("script");
-      s.src = `${baseUrl.replace(/\/$/, "")}/embed.js`;
+      s.src = `${baseUrl.replace(/\/$/, "")}/embed-js/latest`;
       s.async = true;
       s.setAttribute("data-auto-init", "false");
       s.onload = () => resolve();
