@@ -51,8 +51,8 @@ export function FormFlowEmbed({ slug, baseUrl, mode = "inline", className, style
   useLayoutEffect(() => { cb.current = opts; });
   const base = baseUrl ?? defaultBase();
   // attributes and colorScheme change while the form is open: they are pushed, not part of what rebuilds it
-  const { onReady: _a, onSubmit: _b, onProgress: _c, onError: _d, onClose: _e, onSkip: _f, onRedirect: _g, onHoldout: _h, onRequest: _i, onAnswer: _j, onEvent: _l2, onAssigned: _k, onStepEnter: _l, onUpload: _m, onBeforeSubmit, attributes, colorScheme, ...structuralOpts } = opts;
-  const structural = JSON.stringify(structuralOpts) + (onBeforeSubmit ? "+bs" : ""); // having a verdict handler changes the address, so it rebuilds; a new function each render does not
+  const { onReady: _a, onSubmit: _b, onProgress: _c, onError: _d, onClose: _e, onSkip: _f, onRedirect: _g, onHoldout: _h, onRequest: _i, onAnswer: _j, onEvent: _l2, onAssigned: _k, onStepEnter: _l, onUpload: _m, onBeforeSubmit, onStepComplete, attributes, colorScheme, ...structuralOpts } = opts;
+  const structural = JSON.stringify(structuralOpts) + (onBeforeSubmit ? "+bs" : "") + (onStepComplete ? "+sc" : ""); // having a verdict handler changes the address, so it rebuilds; a new function each render does not
   const attrKey = JSON.stringify(attributes ?? {});
   const sentAttrs = useRef<Record<string, string | number | boolean>>(attributes ?? {});
 
@@ -79,6 +79,7 @@ export function FormFlowEmbed({ slug, baseUrl, mode = "inline", className, style
         onUpload: cb.current.onUpload ? (f) => cb.current.onUpload!(f) : undefined,
         onAnswer: (d) => cb.current.onAnswer?.(d),
         onBeforeSubmit: cb.current.onBeforeSubmit ? (a) => cb.current.onBeforeSubmit!(a) : undefined,
+        onStepComplete: cb.current.onStepComplete ? (id, a) => cb.current.onStepComplete!(id, a) : undefined,
         onEvent: (d) => cb.current.onEvent?.(d),
       });
       widgetRef.current = widget; if (outRef) outRef.current = widget;
