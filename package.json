@@ -1,6 +1,6 @@
 {
   "name": "@formizeflow/react",
-  "version": "0.3.18",
+  "version": "0.3.19",
   "description": "SSR-safe React components and hooks for FormFlow embeds (inline, popup, modal, drawer, slider, popover).",
   "license": "MIT",
   "repository": { "type": "git", "url": "git+https://github.com/formizeflow/formflow-react.git" },
