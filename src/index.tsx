@@ -82,6 +82,8 @@ export function FormFlowEmbed({ slug, baseUrl, mode = "inline", className, style
         onStepComplete: cb.current.onStepComplete ? (id, a) => cb.current.onStepComplete!(id, a) : undefined,
         onEvent: (d) => cb.current.onEvent?.(d),
         onNav: (d) => cb.current.onNav?.(d),
+        onHeightSettled: (d) => cb.current.onHeightSettled?.(d),
+        onHostHeightClamped: (d) => cb.current.onHostHeightClamped?.(d),
       });
       widgetRef.current = widget; if (outRef) outRef.current = widget;
     }).catch((e: unknown) => cb.current.onError?.({ message: e instanceof Error ? e.message : "load failed" }));
@@ -128,13 +130,13 @@ export type FormFlowPopupButtonProps = Common & Omit<ButtonHTMLAttributes<HTMLBu
 
 /** A normal <button> (style it yourself) that opens the form as a popup, slider, modal... */
 export function FormFlowPopupButton(props: FormFlowPopupButtonProps) {
-  const { slug, baseUrl, mode = "popup", children, onClick, prefill, hidden, hiddenSignature, styles, title, passQueryParams, transitiveSearchParams, autoClose, prefillFromUrl, prefillFromDataLayer, autoResize, locale, consent, onRedirect, onSkip, skippable, returnUrl, atlasToken, test, uid, uidSignature, onReady, onAssigned, onSubmit, onProgress, onError, onClose, onHoldout, onRequest, onAnswer, onEvent, onStepEnter, onUpload, attributes, colorScheme, startAt, loadTimeoutMs, buttonText: _bt, launcher: _l, trigger: _t, ...rest } = props;
+  const { slug, baseUrl, mode = "popup", children, onClick, prefill, hidden, hiddenSignature, styles, title, passQueryParams, transitiveSearchParams, autoClose, prefillFromUrl, prefillFromDataLayer, autoResize, locale, consent, onRedirect, onSkip, skippable, returnUrl, atlasToken, test, uid, uidSignature, onReady, onAssigned, onSubmit, onProgress, onError, onClose, onHoldout, onRequest, onAnswer, onEvent, onStepEnter, onUpload, attributes, colorScheme, startAt, channel, loadTimeoutMs, buttonText: _bt, launcher: _l, trigger: _t, ...rest } = props;
   const ff = useFormFlow({ baseUrl });
   return (
     <button type="button" {...rest} aria-haspopup="dialog" disabled={rest.disabled || !ff.ready}
       onClick={(e) => {
         onClick?.(e);
-        if (!e.defaultPrevented) ff.open(slug, { mode, prefill, hidden, hiddenSignature, styles, title, passQueryParams, transitiveSearchParams, autoClose, prefillFromUrl, prefillFromDataLayer, autoResize, locale, consent, onRedirect, onSkip, skippable, returnUrl, atlasToken, test, uid, uidSignature, onReady, onAssigned, onSubmit, onProgress, onError, onClose, onHoldout, onRequest, onAnswer, onEvent, onStepEnter, onUpload, attributes, colorScheme, startAt, loadTimeoutMs });
+        if (!e.defaultPrevented) ff.open(slug, { mode, prefill, hidden, hiddenSignature, styles, title, passQueryParams, transitiveSearchParams, autoClose, prefillFromUrl, prefillFromDataLayer, autoResize, locale, consent, onRedirect, onSkip, skippable, returnUrl, atlasToken, test, uid, uidSignature, onReady, onAssigned, onSubmit, onProgress, onError, onClose, onHoldout, onRequest, onAnswer, onEvent, onStepEnter, onUpload, attributes, colorScheme, startAt, channel, loadTimeoutMs });
       }}>
       {children ?? "Open form"}
     </button>
